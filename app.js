@@ -1,13 +1,15 @@
 const main=document.querySelector('main'), $=id=>document.getElementById(id)
 const seed=[
-['Welche Brandklasse steht für brennendes Holz?',['A','B','C','F'],[0]],
-['Welche Stoffe gehören zur Brandklasse B?',['Papier','Benzin','Diesel','Holz'],[1,2]],
-['Welche Brandklasse bezeichnet Gasbrände?',['D','A','C','B'],[2]],
-['Was brennt bei einem Brand der Klasse D?',['Speisefett','Metall','Stroh','Benzin'],[1]],
-['Welche Brandklasse gilt für brennendes Speiseöl in einer Fritteuse?',['B','C','D','F'],[3]],
-['Welche Beispiele gehören zur Brandklasse A?',['Holz','Diesel','Papier','Stroh'],[0,2,3]],
-['Welche Klassen sind auf einem ABC-Feuerlöscher angegeben?',['A','C','F','B'],[0,1,3]],
-['Welche Zuordnung ist richtig?',['A – Gase','B – Metalle','C – Gase','D – Papier'],[2]]
+['Wie heißt das höchste Gebäude der Welt?',['Shanghai Tower','Burj Khalifa','Taipei 101','Merdeka 118'],[1]],
+['Welche dieser Länder grenzen direkt an Österreich?',['Deutschland','Kroatien','Slowenien','Ungarn'],[0,2,3]],
+['Welcher ist der höchste Berg Österreichs?',['Dachstein','Großvenediger','Großglockner','Wildspitze'],[2]],
+['Was ist die Hauptstadt von Australien?',['Sydney','Melbourne','Brisbane','Canberra'],[3]],
+['Welcher Planet ist der größte in unserem Sonnensystem?',['Jupiter','Saturn','Neptun','Erde'],[0]],
+['Wie viele Bundesländer hat Österreich?',['7','8','9','10'],[2]],
+['Wer hat die Mona Lisa gemalt?',['Michelangelo','Leonardo da Vinci','Pablo Picasso','Vincent van Gogh'],[1]],
+['Welches ist das flächenmäßig größte Land der Welt?',['Russland','Kanada','China','USA'],[0]],
+['In welchem Jahr fiel die Berliner Mauer?',['1985','1987','1990','1989'],[3]],
+['Welche dieser Tiere gehören zu den Säugetieren?',['Delfin','Hai','Fledermaus','Pinguin'],[0,2]]
 ].map(([q,a,c])=>({q,a,c,img:''}))
 function read(k,d){try{return JSON.parse(localStorage.getItem('ft1'+k))??d}catch{return d}}
 function save(k,v){try{localStorage.setItem('ft1'+k,JSON.stringify(v));return true}catch{alert('Speichern fehlgeschlagen. Prüfe den freien Speicher und die Browser-Einstellungen.');return false}}
@@ -16,11 +18,38 @@ const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&q
 const paths=['M2 9l10-5 10 5-10 5z M6 12v5q6 5 12 0v-5 M22 9v7','M9 5H5v16h14V5h-4 M9 3h6v4H9z M8 14l3 3 5-6','M12 5H4v15h15v-8 M9 15l4-1 9-9-3-3-9 9z','M4 20v-7m8 7V4m8 16V9','M10 4H4v16h6 M9 12h13m-5-5 5 5-5 5']
 const icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[n]+'"/></svg>'
 const btn=(s,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+s+'</button>'
-const logo='<img class="logo" src="512.png" alt="Feuerlöscher">'
+const logo='<img class="logo" src="512.png" alt="Weihnachts-Quiz">'
 function show(s,title=''){clearTimeout(timer);main.innerHTML=(title?'<header>'+btn('‹ Menü','home()','plain')+'<em>'+title+'</em></header>':'')+s;scrollTo(0,0)}
-function home(){show('<div class="hero">'+logo+'<h1>Feuerlöscher<br>Trainingsapp</h1><small>'+bank.length+' Fragen im Quiz</small></div><div class="menu">'+['Übungsmodus starten','Test starten','Quiz erstellen','Statistik'].map((s,j)=>btn(icon(j)+s+'<b>›</b>',['start(false)','start(true)','editor()','historyView()'][j],['red','dark'][j])).join('')+'</div><footer>'+btn(icon(4)+' Exit','leave()','plain')+'</footer>')}
+const passed=(correct,total)=>total>0 && correct*10>=7*total
+let bonusUnlocked=false
+
+function bonusButton(){
+ if(!bonusUnlocked)
+  return '<button disabled style="background:#ebede9;color:#526063">🔒 Bonus Frage<small style="margin-left:auto">Ab 70 % im Test</small></button>'
+ return btn('★ Bonus Frage<b>›</b>','bonusQuestion()','good')
+}
+
+function bonusQuestion(){
+ if(!bonusUnlocked)return
+ show('<h2>Ist Anna schwanger?</h2><section>'+
+  btn('<span>A</span>Ja','answerBonus(true)')+
+  btn('<span>B</span>Nein','answerBonus(false)')+
+  '</section><div id="action" role="status"></div>','Bonus Frage')
+}
+
+function answerBonus(yes){
+ if(!bonusUnlocked)return
+ const [ja,nein]=document.querySelectorAll('section button')
+ ja.disabled=nein.disabled=true
+ ja.className='good'
+ ja.firstChild.textContent='✓'
+ if(!yes){nein.className='bad';nein.firstChild.textContent='×'}
+ $('action').innerHTML='<p>'+(yes?'Richtig!':'Leider falsch. Die richtige Antwort ist „Ja“.')+'</p>'+btn('Zum Menü','home()','dark')
+}
+
+function home(){show('<div class="hero">'+logo+'<h1>Weihnachts-Quiz</h1><small>'+bank.length+' Fragen im Quiz</small></div><div class="menu">'+['Übungsmodus starten','Test starten','Quiz erstellen','Statistik'].map((s,j)=>btn(icon(j)+s+'<b>›</b>',['start(false)','start(true)','editor()','historyView()'][j],['red','dark'][j])).join('')+bonusButton()+'</div><footer>'+btn(icon(4)+' Exit','leave()','plain')+'</footer>')}
 function leave(){show('<div class="center">'+logo+'<h2>Training beendet</h2><p>Du kannst die App jetzt schließen.</p>'+btn('Zurück zum Menü','home()','dark')+'</div>');window.close()}
-function start(t){if(!bank.length)return editor();test=t;i=score=0;question()}
+function start(t){if(!bank.length)return editor();test=t;if(test)bonusUnlocked=false;i=score=0;question()}
 function question(){
  let {q,a,c,img}=bank[i];picks=[];locked=false
  show('<small>Frage '+(i+1)+' von '+bank.length+'</small><progress value="'+(i+1)+'" max="'+bank.length+'"></progress>'+(img?'<img class="photo" alt="Fragebild" src="'+img+'">':'')+'<h2>'+esc(q)+'</h2><p>'+(c.length>1?'Wähle alle zutreffenden Antworten.':'Wähle eine Antwort.')+'</p><section>'+a.map((v,j)=>btn('<span>'+String.fromCharCode(65+j)+'</span>'+esc(v),'pick('+j+')')).join('')+'</section><div id="action">'+(c.length>1?btn('Antwort abgeben','submitAnswer()','dark'):'')+'</div>',test?'Test':'Übungsmodus')
@@ -50,10 +79,12 @@ function submitAnswer(){
 const pct=(s,n)=>(Math.floor(1000*s/n)/10).toLocaleString('de-AT')+' %'
 function next(){
  if(++i<bank.length)return question()
- if(test){stats.count++;stats.last.unshift({date:Date.now(),score,n:i});stats.last.length=Math.min(10,stats.last.length);save('stats',stats)}
- show('<div class="center"><h1>'+(test?(score*4>=3*i?'Bestanden':'Nicht bestanden'):'Übung beendet')+'</h1><strong>'+pct(score,i)+'</strong><p>'+score+' von '+i+' Fragen richtig beantwortet</p>'+btn('Noch einmal','start('+test+')','red')+btn('Zum Menü','home()','dark')+'</div>',test?'Testergebnis':'Übungsmodus')
+ if(test){
+  bonusUnlocked=passed(score,i)
+  stats.count++;stats.last.unshift({date:Date.now(),score,n:i});stats.last.length=Math.min(10,stats.last.length);save('stats',stats)}
+ show('<div class="center"><h1>'+(test?(passed(score,i)?'Bestanden':'Nicht bestanden'):'Übung beendet')+'</h1><strong>'+pct(score,i)+'</strong><p>'+score+' von '+i+' Fragen richtig beantwortet</p>'+(test?bonusButton():'')+btn('Noch einmal','start('+test+')','red')+btn('Zum Menü','home()','dark')+'</div>',test?'Testergebnis':'Übungsmodus')
 }
-function historyView(){show('<h1>Statistik</h1><p>Du hast '+stats.count+(stats.count===1?' Test':' Tests')+' gemacht.</p><h2>Letzte 10 Versuche</h2>'+(stats.count?'<table><tr><th>Datum</th><th>Richtig</th><th>Ergebnis</th></tr>'+stats.last.map(x=>'<tr><td>'+new Date(x.date).toLocaleString('de-AT',{dateStyle:'short',timeStyle:'short'})+'</td><td>'+x.score+'/'+x.n+'</td><td>'+(4*x.score>=3*x.n?'✓ ':'')+pct(x.score,x.n)+'</td></tr>').join('')+'</table>':'<p>Noch keine abgeschlossenen Tests.</p>'),'Testverlauf')}
+function historyView(){show('<h1>Statistik</h1><p>Du hast '+stats.count+(stats.count===1?' Test':' Tests')+' gemacht.</p><h2>Letzte 10 Versuche</h2>'+(stats.count?'<table><tr><th>Datum</th><th>Richtig</th><th>Ergebnis</th></tr>'+stats.last.map(x=>'<tr><td>'+new Date(x.date).toLocaleString('de-AT',{dateStyle:'short',timeStyle:'short'})+'</td><td>'+x.score+'/'+x.n+'</td><td>'+(passed(x.score,x.n)?'✓ ':'')+pct(x.score,x.n)+'</td></tr>').join('')+'</table>':'<p>Noch keine abgeschlossenen Tests.</p>'),'Testverlauf')}
 function replaceBank(v){if(save('bank',v)){bank=v;editor()}}
 function editor(){show('<h1>Quiz erstellen</h1><p>Übung und Test verwenden dieselben Fragen.</p>'+btn('+ Frage hinzufügen','edit(-1)','red')+'<details><summary>Quiz teilen oder laden</summary>'+btn('Quiz als Datei speichern','download()')+'Quizdatei laden<input type="file" accept=".json,application/json" onchange="loadQuiz(this)">'+btn('Beispielfragen wiederherstellen','restore()')+'</details><small>'+bank.length+' Fragen · zum Bearbeiten antippen</small>'+bank.map((x,j)=>btn((j+1)+'. '+esc(x.q)+'<b>›</b>','edit('+j+')')).join(''),'Fragenkatalog')}
 function restore(){if(confirm('Aktuelle Fragen durch Beispiele ersetzen?'))replaceBank(seed)}
@@ -78,7 +109,7 @@ function commit(){
  let v=bank.slice();v[pos<0?v.length:pos]=x;replaceBank(v)
 }
 function removeQ(){if(confirm('Diese Frage löschen?'))replaceBank(bank.filter((_,j)=>j!==pos))}
-function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(bank)],{type:'application/json'}));a.download='Feuerloescher-Quiz.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(bank)],{type:'application/json'}));a.download='Weihnachts-Quiz.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 async function loadQuiz(el){try{let v=JSON.parse(await el.files[0].text());if(!Array.isArray(v)||!v.every(valid))throw Error();if(confirm('Aktuelles Quiz durch '+v.length+' Fragen ersetzen?'))replaceBank(v)}catch{alert('Ungültige Quizdatei.')}el.value=''}
 home()
 if(location.protocol!=='file:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
