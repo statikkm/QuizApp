@@ -33,7 +33,9 @@ function bonusQuestion(){
  if(!bonusUnlocked)return
  show('<h2>Ist Anna schwanger?</h2><section>'+
   btn('<span>A</span>Ja','answerBonus(true)')+
-  btn('<span>B</span>Nein','answerBonus(false)')+
+  btn('<span>B</span>Ja','answerBonus(true)')+
+  btn('<span>C</span>Ja','answerBonus(true)')+
+  btn('<span>D</span>Ja','answerBonus(true)')+
   '</section><div id="action" role="status"></div>','Bonus Frage')
 }
 
